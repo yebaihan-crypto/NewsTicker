@@ -264,33 +264,34 @@ struct MainDashboardView: View {
                                                     }
                                                     .padding(.top, 2)
                                                 }
-                                                // 普通展示视图
-                                                VStack(alignment: .leading, spacing: 4) {
-                                                    Text(item.title)
-                                                        .font(.system(size: 12, weight: .bold))
-                                                        .foregroundColor(.white)
-                                                        .lineLimit(3)
-                                                        .multilineTextAlignment(.leading)
-                                                        .fixedSize(horizontal: false, vertical: true)
-                                                    
-                                                    if let author = item.author, !author.isEmpty {
-                                                        Text("── \(author)")
-                                                            .font(.system(size: 10))
-                                                            .foregroundColor(.gray)
+                                            } else {
+                                                // 普通展示视图 (包装在内部 HStack 中以确保 macOS 布局不塌陷)
+                                                HStack(alignment: .center, spacing: 8) {
+                                                    VStack(alignment: .leading, spacing: 4) {
+                                                        Text(item.title)
+                                                            .font(.system(size: 12, weight: .bold))
+                                                            .foregroundColor(.white)
+                                                            .lineLimit(3)
+                                                            .multilineTextAlignment(.leading)
+                                                            .fixedSize(horizontal: false, vertical: true)
+                                                        
+                                                        if let author = item.author, !author.isEmpty {
+                                                            Text("── \(author)")
+                                                                .font(.system(size: 10))
+                                                                .foregroundColor(.gray)
+                                                        }
                                                     }
-                                                }
-                                                .contentShape(Rectangle())
-                                                .onTapGesture {
-                                                    editingId = item.id
-                                                    editingTitle = item.title
-                                                    editingAuthor = item.author ?? ""
-                                                }
-                                                .help("点击可直接编辑内容")
-                                                
-                                                Spacer()
-                                                
-                                                // 删除按钮 (仅保留垃圾桶)
-                                                HStack(spacing: 6) {
+                                                    .contentShape(Rectangle())
+                                                    .onTapGesture {
+                                                        editingId = item.id
+                                                        editingTitle = item.title
+                                                        editingAuthor = item.author ?? ""
+                                                    }
+                                                    .help("点击可直接编辑内容")
+                                                    
+                                                    Spacer()
+                                                    
+                                                    // 删除按钮 (仅保留垃圾桶)
                                                     Button(action: {
                                                         state.items.remove(at: idx)
                                                     }) {
