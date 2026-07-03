@@ -53,10 +53,25 @@ enum OCRService {
         
         var filteredLines: [(text: String, y: CGFloat, h: CGFloat)] = []
         for line in lines {
-            let t = line.text
+            let t = line.text.trimmingCharacters(in: .whitespacesAndNewlines)
             if uiCruft.contains(t) { continue }
-            if t.contains("年") && t.contains("月") && t.contains("日") { continue }
+            
+            // 1. 过滤纯数字 (如页码 "79", "85")
+            if Int(t) != nil || t.range(of: "^[0-9\\s]+$", options: .regularExpression) != nil { continue }
+            
+            // 2. 过滤日期 (如 "9月28日" 或 "9月27日")
+            if t.contains("月") && t.contains("日") { continue }
+            
+            // 3. 过滤星期及时间头 (如 "星期日")
+            let timeHeaders = ["星期日", "星期一", "星期二", "星期三", "星期四", "星期五", "星期六", "昨天", "今天", "前天"]
+            if timeHeaders.contains(t) { continue }
+            
+            // 4. 过滤模糊系统 UI 词汇 (如 "只保留最近7天的浏览记录", "最近浏览<")
+            if t.contains("最近浏览") || t.contains("最近阅读") || t.contains("最近阅递") || t.contains("只保留最近") || t.contains("浏览记录") { continue }
+            
+            // 5. 过滤时间 (如 "14:20")
             if t.contains(":") && t.count <= 5 { continue } // Time filter
+            
             filteredLines.append(line)
         }
         

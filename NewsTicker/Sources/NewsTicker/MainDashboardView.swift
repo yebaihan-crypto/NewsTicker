@@ -264,7 +264,6 @@ struct MainDashboardView: View {
                                                     }
                                                     .padding(.top, 2)
                                                 }
-                                            } else {
                                                 // 普通展示视图
                                                 VStack(alignment: .leading, spacing: 4) {
                                                     Text(item.title)
@@ -280,26 +279,18 @@ struct MainDashboardView: View {
                                                             .foregroundColor(.gray)
                                                     }
                                                 }
+                                                .contentShape(Rectangle())
+                                                .onTapGesture {
+                                                    editingId = item.id
+                                                    editingTitle = item.title
+                                                    editingAuthor = item.author ?? ""
+                                                }
+                                                .help("点击可直接编辑内容")
                                                 
                                                 Spacer()
                                                 
-                                                // 编辑与删除按钮 (垃圾桶和铅笔)
+                                                // 删除按钮 (仅保留垃圾桶)
                                                 HStack(spacing: 6) {
-                                                    Button(action: {
-                                                        editingId = item.id
-                                                        editingTitle = item.title
-                                                        editingAuthor = item.author ?? ""
-                                                    }) {
-                                                        Image(systemName: "pencil")
-                                                            .font(.system(size: 11))
-                                                            .foregroundColor(.gray)
-                                                            .padding(6)
-                                                            .background(Color(white: 0.12))
-                                                            .cornerRadius(4)
-                                                    }
-                                                    .buttonStyle(.plain)
-                                                    .help("编辑此条内容")
-                                                    
                                                     Button(action: {
                                                         state.items.remove(at: idx)
                                                     }) {
