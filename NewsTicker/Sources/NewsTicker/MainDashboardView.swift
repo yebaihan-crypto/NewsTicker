@@ -4,6 +4,11 @@ import AppKit
 struct MainDashboardView: View {
     @ObservedObject private var state = AppSharedState.shared
     
+    // 编辑相关状态
+    @State private var editingId: UUID? = nil
+    @State private var editingTitle: String = ""
+    @State private var editingAuthor: String = ""
+    
     var body: some View {
         VStack(spacing: 0) {
             // 头部标题栏 (Header)
@@ -193,38 +198,132 @@ struct MainDashboardView: View {
                                     .frame(maxWidth: .infinity)
                                     .padding(.vertical, 30)
                             } else {
-                                ForEach(0..<state.items.count, id: \.self) { idx in
-                                    let item = state.items[idx]
-                                    HStack(alignment: .top, spacing: 8) {
-                                        Text("\(idx + 1).")
-                                            .font(.system(size: 11, weight: .bold, design: .monospaced))
-                                            .foregroundColor(Color(red: 1.0, green: 0.2, blue: 0.2))
-                                            .padding(.top, 1)
-                                        
-                                        VStack(alignment: .leading, spacing: 4) {
-                                            Text(item.title)
-                                                .font(.system(size: 12, weight: .bold))
-                                                .foregroundColor(.white)
-                                                .lineLimit(3)
-                                                .multilineTextAlignment(.leading)
-                                                .fixedSize(horizontal: false, vertical: true)
+                                ForEach(state.items) { item in
+                                    if let idx = state.items.firstIndex(where: { $0.id == item.id }) {
+                                        HStack(alignment: .center, spacing: 8) {
+                                            // 序号
+                                            Text("\(idx + 1).")
+                                                .font(.system(size: 11, weight: .bold, design: .monospaced))
+                                                .foregroundColor(Color(red: 1.0, green: 0.2, blue: 0.2))
+                                                .frame(width: 25, alignment: .leading)
                                             
-                                            if let author = item.author, !author.isEmpty {
-                                                Text("── \(author)")
-                                                    .font(.system(size: 10))
-                                                    .foregroundColor(.gray)
+                                            if editingId == item.id {
+                                                // 行内编辑视图
+                                                VStack(alignment: .leading, spacing: 6) {
+                                                    TextField("修改标题内容", text: $editingTitle)
+                                                        .textFieldStyle(.plain)
+                                                        .font(.system(size: 12))
+                                                        .padding(6)
+                                                        .background(Color(white: 0.12))
+                                                        .foregroundColor(.white)
+                                                        .cornerRadius(4)
+                                                        .overlay(
+                                                            RoundedRectangle(cornerRadius: 4)
+                                                                .stroke(Color(red: 1.0, green: 0.2, blue: 0.2), lineWidth: 1)
+                                                        )
+                                                    
+                                                    TextField("修改作者/来源 (选填)", text: $editingAuthor)
+                                                        .textFieldStyle(.plain)
+                                                        .font(.system(size: 11))
+                                                        .padding(6)
+                                                        .background(Color(white: 0.12))
+                                                        .foregroundColor(.white)
+                                                        .cornerRadius(4)
+                                                        .overlay(
+                                                            RoundedRectangle(cornerRadius: 4)
+                                                                .stroke(Color(white: 0.2), lineWidth: 1)
+                                                        )
+                                                    
+                                                    HStack(spacing: 8) {
+                                                        Button(action: {
+                                                            state.items[idx] = NewsItem(title: editingTitle, author: editingAuthor.isEmpty ? nil : editingAuthor)
+                                                            editingId = nil
+                                                        }) {
+                                                            Text("保存")
+                                                                .font(.system(size: 10, weight: .bold))
+                                                                .foregroundColor(.white)
+                                                                .padding(.horizontal, 10)
+                                                                .padding(.vertical, 4)
+                                                                .background(Color(red: 1.0, green: 0.2, blue: 0.2))
+                                                                .cornerRadius(4)
+                                                        }
+                                                        .buttonStyle(.plain)
+                                                        
+                                                        Button(action: {
+                                                            editingId = nil
+                                                        }) {
+                                                            Text("取消")
+                                                                .font(.system(size: 10, weight: .bold))
+                                                                .foregroundColor(.gray)
+                                                                .padding(.horizontal, 10)
+                                                                .padding(.vertical, 4)
+                                                                .background(Color(white: 0.15))
+                                                                .cornerRadius(4)
+                                                        }
+                                                        .buttonStyle(.plain)
+                                                    }
+                                                    .padding(.top, 2)
+                                                }
+                                            } else {
+                                                // 普通展示视图
+                                                VStack(alignment: .leading, spacing: 4) {
+                                                    Text(item.title)
+                                                        .font(.system(size: 12, weight: .bold))
+                                                        .foregroundColor(.white)
+                                                        .lineLimit(3)
+                                                        .multilineTextAlignment(.leading)
+                                                        .fixedSize(horizontal: false, vertical: true)
+                                                    
+                                                    if let author = item.author, !author.isEmpty {
+                                                        Text("── \(author)")
+                                                            .font(.system(size: 10))
+                                                            .foregroundColor(.gray)
+                                                    }
+                                                }
+                                                
+                                                Spacer()
+                                                
+                                                // 编辑与删除按钮 (垃圾桶和铅笔)
+                                                HStack(spacing: 6) {
+                                                    Button(action: {
+                                                        editingId = item.id
+                                                        editingTitle = item.title
+                                                        editingAuthor = item.author ?? ""
+                                                    }) {
+                                                        Image(systemName: "pencil")
+                                                            .font(.system(size: 11))
+                                                            .foregroundColor(.gray)
+                                                            .padding(6)
+                                                            .background(Color(white: 0.12))
+                                                            .cornerRadius(4)
+                                                    }
+                                                    .buttonStyle(.plain)
+                                                    .help("编辑此条内容")
+                                                    
+                                                    Button(action: {
+                                                        state.items.remove(at: idx)
+                                                    }) {
+                                                        Image(systemName: "trash")
+                                                            .font(.system(size: 11))
+                                                            .foregroundColor(.red)
+                                                            .padding(6)
+                                                            .background(Color.red.opacity(0.1))
+                                                            .cornerRadius(4)
+                                                    }
+                                                    .buttonStyle(.plain)
+                                                    .help("删除此条内容")
+                                                }
                                             }
                                         }
-                                        Spacer()
+                                        .padding(10)
+                                        .frame(maxWidth: .infinity, alignment: .leading)
+                                        .background(Color(white: 0.08))
+                                        .cornerRadius(6)
+                                        .overlay(
+                                            RoundedRectangle(cornerRadius: 6)
+                                                .stroke(Color(white: 0.15), lineWidth: 0.5)
+                                        )
                                     }
-                                    .padding(10)
-                                    .frame(maxWidth: .infinity, alignment: .leading)
-                                    .background(Color(white: 0.08))
-                                    .cornerRadius(6)
-                                    .overlay(
-                                        RoundedRectangle(cornerRadius: 6)
-                                            .stroke(Color(white: 0.15), lineWidth: 0.5)
-                                    )
                                 }
                             }
                         }
