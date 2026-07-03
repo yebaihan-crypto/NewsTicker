@@ -10,9 +10,11 @@ class TickerWindow: NSWindow {
     }
 }
 
+@MainActor
 @main
 class AppDelegate: NSObject, NSApplicationDelegate {
     var window: TickerWindow!
+    var settingsWindow: NSWindow?
 
     static func main() {
         let app = NSApplication.shared
@@ -57,5 +59,38 @@ class AppDelegate: NSObject, NSApplicationDelegate {
         
         window.contentView = hostingView
         window.makeKeyAndOrderFront(nil)
+        
+        // Show dashboard window on launch
+        showSettingsWindow()
+    }
+    
+    func showSettingsWindow() {
+        if settingsWindow == nil {
+            let windowWidth: CGFloat = 550
+            let windowHeight: CGFloat = 600
+            let windowRect = NSRect(x: 100, y: 100, width: windowWidth, height: windowHeight)
+            
+            let newWindow = NSWindow(
+                contentRect: windowRect,
+                styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView],
+                backing: .buffered,
+                defer: false
+            )
+            newWindow.title = "NewsTicker 控制面板"
+            newWindow.titlebarAppearsTransparent = true
+            newWindow.titleVisibility = .hidden
+            newWindow.isMovableByWindowBackground = true
+            newWindow.backgroundColor = NSColor(red: 0.05, green: 0.05, blue: 0.05, alpha: 1.0)
+            
+            let settingsView = MainDashboardView()
+            let hostingView = NSHostingView(rootView: settingsView)
+            newWindow.contentView = hostingView
+            
+            settingsWindow = newWindow
+        }
+        
+        settingsWindow?.center()
+        settingsWindow?.makeKeyAndOrderFront(nil)
+        NSApp.activate(ignoringOtherApps: true)
     }
 }
