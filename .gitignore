@@ -1,0 +1,21 @@
+# macOS system files
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Build and compilation folders
+**/build/
+**/.build/
+**/Packages/
+**/xcuserdata/
+**/DerivedData/
+**/.swiftpm/
+
+# User screenshots and packaged zip files
+微信记录截图/
+NewsTicker.zip
+*.jpg
+*.PNG
+
+# Exclude specific asset images we want to keep
+!AppIcon.png
